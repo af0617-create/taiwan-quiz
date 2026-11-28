@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>認捌臺灣｜第 6 節總結闖關＆10秒口說挑戰</title>
+  <style>
+    :root {
+      --primary: #234e52;
+      --accent: #d97706;
+      --bg: #f4f7f6;
+      --card: #ffffff;
+      --text: #1f2937;
+    }
+    * { box-sizing: border-box; font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .container { max-width: 680px; margin: 0 auto; background: var(--card); border-radius: 16px; padding: 24px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+    h1 { margin: 0 0 8px; font-size: 1.5rem; color: var(--primary); text-align: center; }
+    .subtitle { text-align: center; color: #4b5563; font-size: 0.95rem; margin-bottom: 20px; }
+    .step { display: none; }
+    .step.active { display: block; }
+    label { display: block; font-weight: bold; margin: 12px 0 6px; color: var(--primary); }
+    select, input[type="text"], input[type="number"] {
+      width: 100%; padding: 12px; font-size: 1.1rem; border: 2px solid #cbd5e1; border-radius: 10px;
+    }
+    .btn {
+      display: block; width: 100%; padding: 14px; margin-top: 20px; font-size: 1.15rem; font-weight: bold;
+      color: #fff; background: var(--primary); border: none; border-radius: 12px; cursor: pointer;
+    }
+    .btn:disabled { background: #9ca3af; cursor: not-allowed; }
+    .btn-accent { background: var(--accent); }
+    .btn-danger { background: #dc2626; }
+    .q-box { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .q-title { font-weight: bold; font-size: 1.1rem; margin-bottom: 12px; color: #0f172a; }
+    .opt-btn {
+      display: block; width: 100%; text-align: left; padding: 12px 14px; margin: 8px 0;
+      font-size: 1.05rem; background: #fff; border: 2px solid #cbd5e1; border-radius: 10px; cursor: pointer;
+    }
+    .opt-btn.selected { border-color: var(--primary); background: #e6fffa; font-weight: bold; }
+    /* 字塊重組樣式 */
+    .word-bank, .answer-zone {
+      min-height: 52px; padding: 10px; border-radius: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    }
+    .answer-zone { background: #fffbeb; border: 2px dashed #f59e0b; margin-bottom: 10px; }
+    .word-bank { background: #f1f5f9; border: 1px solid #cbd5e1; }
+    .chip {
+      padding: 8px 14px; background: var(--primary); color: #fff; border-radius: 8px;
+      font-size: 1.05rem; font-weight: bold; cursor: pointer; user-select: none;
+    }
+    .answer-zone .chip { background: var(--accent); }
+    /* 錄音區樣式 */
+    .record-card { background: #fffbeb; border: 2px solid #fcd34d; border-radius: 12px; padding: 16px; margin: 12px 0; }
+    .timer { font-size: 2rem; font-weight: bold; text-align: center; color: #dc2626; margin: 10px 0; }
+    audio { width: 100%; margin-top: 12px; }
+    .status-msg { text-align: center; font-weight: bold; margin-top: 12px; color: var(--primary); }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>認捌臺灣｜總結闖關＆口說挑戰</h1>
+  <div class="subtitle">免登入評量（6 題闖關 ＋ 1 題 10 秒錄音）</div>
+
+  <!-- 步驟 1：學生報到 -->
+  <div id="step1" class="step active">
+    <label for="classSelect">1. 選擇班級</label>
+    <select id="classSelect">
+      <option value="">-- 請選擇班級 --</option>
+      <option value="501">五年 1 班（501）</option>
+      <option value="502">五年 2 班（502）</option>
+    </select>
+
+    <label for="seatInput">2. 輸入座號（數字）</label>
+    <input type="number" id="seatInput" min="1" max="40" placeholder="例如：5" />
+
+    <label for="nameInput">3. 輸入姓名</label>
+    <input type="text" id="nameInput" placeholder="請輸入真實姓名" />
+
+    <button class="btn" onclick="startQuiz()">開始第一關：單元闖關 →</button>
+  </div>
+
+  <!-- 步驟 2：6 題總結闖關 -->
+  <div id="step2" class="step">
+    <div id="quizContainer"></div>
+    <button class="btn" onclick="finishQuiz()">完成闖關，進入 10 秒口說錄音 →</button>
+  </div>
+
+  <!-- 步驟 3：10 秒單題錄音 -->
+  <div id="step3" class="step">
+    <div class="q-box" style="background:#e6fffa; border-color:#81e6d9;">
+      <div class="q-title" id="quizResultBanner"></div>
+      <div>接著完成最後一關「10 秒口說錄音」，這單元就大功告成囉！</div>
+    </div>
+
+    <label for="recordChoice">請選擇你要挑戰的題目（二選一）：</label>
+    <select id="recordChoice">
+      <option value="選項A：詞彙朗讀（海翁、打狗、鹿仔港）">選項 A（詞彙朗讀）：大聲唸出「海翁、打狗、鹿仔港」</option>
+      <option value="選項B：句型造句（……真…… / ……就是……）">選項 B（句型造句）：用「……真……」或「……就是……」講一句台語</option>
+    </select>
+
+    <div class="record-card">
+      <div><strong>錄音規則：</strong>按下「開始錄音」後，請用講電話的音量唸清楚（最多 10 秒自動停止）。</div>
+      <div class="timer" id="timerDisplay">10 秒</div>
+      <button class="btn btn-accent" id="btnRecord" onclick="toggleRecording()">🎙️ 開始錄音（限時 10 秒）</button>
+      <audio id="audioPreview" controls style="display:none;"></audio>
+    </div>
+
+    <button class="btn" id="btnSubmit" disabled onclick="submitAll()">✅ 確認送出全部成績與錄音</button>
+    <div class="status-msg" id="submitStatus"></div>
+  </div>
+
+  <!-- 步驟 4：完成畫面 -->
+  <div id="step4" class="step" style="text-align:center; padding: 24px 0;">
+    <h2 style="color:var(--primary);">🎉 太棒了！已經成功送出！</h2>
+    <p style="font-size:1.1rem;">請把平板畫面停在這裡，安靜寫學習單「第 6 格」並等候收平板。</p>
+  </div>
+</div>
+
+<script>
+  // ★ 請換成你部署 Google Apps Script 後取得的 /exec 網址
+  const GAS_URL = '請貼上你的GAS網頁應用程式網址';
+
+  const questions = [
+    {
+      id: 'q1', type: 'choice',
+      title: '1. 課文《美麗的海翁》共臺灣比喻做一隻海翁，「大喙闊闊」是指哪裡？',
+      options: ['基隆港一帶', '鵝鑾鼻燈塔', '澎湖群島'],
+      answer: '基隆港一帶'
+    },
+    {
+      id: 'q2', type: 'choice',
+      title: '2. 下面哪一組「舊地名 ↔ 現在地名」的對應是正確的？',
+      options: ['打狗 ↔ 屏東', '阿猴 ↔ 高雄', '鹿仔港 ↔ 鹿港'],
+      answer: '鹿仔港 ↔ 鹿港'
+    },
+    {
+      id: 'q3', type: 'choice',
+      title: '3. 苗栗的舊地名唸做「貓里」，請問嘉義的舊地名是哪一個？',
+      options: ['諸羅山', '半線', '竹塹'],
+      answer: '諸羅山'
+    },
+    {
+      id: 'q4', type: 'order',
+      title: '4. 【字塊重組】點選下面字塊，排成通順的台語句子：',
+      blocks: ['鬧熱', '臺灣的', '真', '夜市'],
+      answer: '臺灣的夜市真鬧熱'
+    },
+    {
+      id: 'q5', type: 'order',
+      title: '5. 【字塊重組】點選下面字塊，排成通順的台語句子：',
+      blocks: ['就是', '高雄。', '古早的打狗，', '這馬的'],
+      answer: '古早的打狗，就是這馬的高雄。'
+    },
+    {
+      id: 'q6', type: 'choice',
+      title: '6. 下面哪一個台語詞彙含有聲化韻母「m」？',
+      options: ['草莓（tsháu-m̂）', '黃色（n̂g-sik）', '雞卵（ke-nn̄g）'],
+      answer: '草莓（tsháu-m̂）'
+    }
+  ];
+
+  let userAnswers = {};
+  let correctCount = 0;
+  let quizScore = 0;
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let audioBase64 = '';
+  let audioMimeType = 'audio/webm';
+  let countdownInterval = null;
+  let secondsLeft = 10;
+
+  function showStep(num) {
+    document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+    document.getElementById('step' + num).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function startQuiz() {
+    const cls = document.getElementById('classSelect').value;
+    const seat = document.getElementById('seatInput').value.trim();
+    const name = document.getElementById('nameInput').value.trim();
+    if (!cls || !seat || !name) {
+      alert('請先選好班級，並填寫座號與姓名喔！');
+      return;
+    }
+    renderQuiz();
+    showStep(2);
+  }
+
+  function renderQuiz() {
+    const container = document.getElementById('quizContainer');
+    container.innerHTML = '';
+    questions.forEach(q => {
+      const box = document.createElement('div');
+      box.className = 'q-box';
+      const title = document.createElement('div');
+      title.className = 'q-title';
+      title.textContent = q.title;
+      box.appendChild(title);
+
+      if (q.type === 'choice') {
+        q.options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'opt-btn';
+          btn.textContent = opt;
+          btn.onclick = () => {
+            box.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            userAnswers[q.id] = opt;
+          };
+          box.appendChild(btn);
+        });
+      } else if (q.type === 'order') {
+        const ansZone = document.createElement('div');
+        ansZone.className = 'answer-zone';
+        const bankZone = document.createElement('div');
+        bankZone.className = 'word-bank';
+
+        const updateOrderAnswer = () => {
+          const chips = Array.from(ansZone.querySelectorAll('.chip')).map(c => c.textContent);
+          userAnswers[q.id] = chips.join('');
+        };
+
+        q.blocks.forEach(word => {
+          const chip = document.createElement('span');
+          chip.className = 'chip';
+          chip.textContent = word;
+          chip.onclick = () => {
+            if (chip.parentElement === bankZone) {
+              ansZone.appendChild(chip);
+            } else {
+              bankZone.appendChild(chip);
+            }
+            updateOrderAnswer();
+          };
+          bankZone.appendChild(chip);
+        });
+
+        box.appendChild(ansZone);
+        box.appendChild(bankZone);
+      }
+      container.appendChild(box);
+    });
+  }
+
+  function finishQuiz() {
+    for (const q of questions) {
+      if (!userAnswers[q.id]) {
+        alert('還有題目沒有完成喔，請檢查第 ' + q.id.replace('q', '') + ' 題！');
+        return;
+      }
+    }
+    correctCount = 0;
+    questions.forEach(q => {
+      if (userAnswers[q.id] === q.answer) correctCount++;
+    });
+    // 換算為滿分 20 分（四捨五入）
+    quizScore = Math.round((correctCount / questions.length) * 20);
+    document.getElementById('quizResultBanner').textContent =
+      `第一關完成！你答對了 ${correctCount} / ${questions.length} 題（獲得 ${quizScore} 分）`;
+    showStep(3);
+  }
+
+  async function toggleRecording() {
+    const btn = document.getElementById('btnRecord');
+    if (mediaRecorder && mediaRecorder.state === 'recording') {
+      stopRecording();
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioChunks = [];
+      mediaRecorder = new MediaRecorder(stream);
+      audioMimeType = mediaRecorder.mimeType || 'audio/webm';
+
+      mediaRecorder.ondataavailable = e => {
+        if (e.data.size > 0) audioChunks.push(e.data);
+      };
+
+      mediaRecorder.onstop = () => {
+        stream.getTracks().forEach(track => track.stop());
+        const blob = new Blob(audioChunks, { type: audioMimeType });
+        const url = URL.createObjectURL(blob);
+        const preview = document.getElementById('audioPreview');
+        preview.src = url;
+        preview.style.display = 'block';
+
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          audioBase64 = reader.result.split(',')[1];
+          document.getElementById('btnSubmit').disabled = false;
+        };
+        reader.readAsDataURL(blob);
+      };
+
+      mediaRecorder.start();
+      secondsLeft = 10;
+      document.getElementById('timerDisplay').textContent = secondsLeft + ' 秒（錄音中...）';
+      btn.textContent = '⏹️ 提前結束錄音';
+      btn.className = 'btn btn-danger';
+
+      countdownInterval = setInterval(() => {
+        secondsLeft--;
+        if (secondsLeft <= 0) {
+          stopRecording();
+        } else {
+          document.getElementById('timerDisplay').textContent = secondsLeft + ' 秒（錄音中...）';
+        }
+      }, 1000);
+
+    } catch (err) {
+      alert('無法開啟麥克風，請確認平板已按下「允許」使用麥克風！');
+    }
+  }
+
+  function stopRecording() {
+    clearInterval(countdownInterval);
+    if (mediaRecorder && mediaRecorder.state === 'recording') {
+      mediaRecorder.stop();
+    }
+    const btn = document.getElementById('btnRecord');
+    btn.textContent = '🔄 不滿意？再重錄一次（10 秒）';
+    btn.className = 'btn btn-accent';
+    document.getElementById('timerDisplay').textContent = '錄音完成！可試聽或直接送出';
+  }
+
+  async function submitAll() {
+    const btnSubmit = document.getElementById('btnSubmit');
+    const statusMsg = document.getElementById('submitStatus');
+    btnSubmit.disabled = true;
+    statusMsg.textContent = '正在上傳錄音與成績，請稍候 3 秒，不要關閉網頁...';
+
+    const payload = {
+      className: document.getElementById('classSelect').value,
+      seat: document.getElementById('seatInput').value.trim(),
+      studentName: document.getElementById('nameInput').value.trim(),
+      correctCount: correctCount,
+      quizScore: quizScore,
+      recordChoice: document.getElementById('recordChoice').value,
+      audioBase64: audioBase64,
+      mimeType: audioMimeType
+    };
+
+    try {
+      await fetch(GAS_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify(payload)
+      });
+      showStep(4);
+    } catch (err) {
+      statusMsg.textContent = '傳送發生問題，請舉手請老師協助！';
+      btnSubmit.disabled = false;
+    }
+  }
+</script>
+</body>
+</html>
